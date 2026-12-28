@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1c1630" />
+  <meta name="description" content="Your bow fires seasons. Bring a dying dream valley back to life before night falls." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3c5 6 9 10 9 16a9 9 0 0 1-18 0c0-6 4-10 9-16z' fill='%2335d6a8'/></svg>" />
+  <title>RITU: Archer of Seasons</title>
+</head>
+<body data-state="title">
+  <canvas id="view" aria-label="RITU game view"></canvas>
+
+  <section id="hud" aria-hidden="true">
+    <svg id="sun" viewBox="0 0 320 74"><path class="arc" d="M10 66 Q160 -34 310 66" /><path class="gone" d="M10 66 Q160 -34 310 66" /><path class="moon" d="M313 54a8.5 8.5 0 1 0 8 11.5a7 7 0 0 1-8-11.5z" /><circle r="6.5" /><path class="land" d="M0 66 Q36 60 70 66 T150 66 T232 66 T320 66" /></svg>
+    <div id="seals"></div>
+    <p id="alive"><b>0</b><span>% of the valley alive</span></p>
+    <div id="lamps"></div>
+    <div id="lotus"></div>
+    <p id="hint"></p>
+    <i id="where"></i>
+    <svg id="aim" viewBox="-50 -50 100 100"><circle class="charge" r="30" transform="rotate(-90)" /><g></g><circle class="dot" r="2.2" /><path class="mark" d="M-13-13l6 6M13-13l-6 6M-13 13l6-6M13 13l-6-6" /></svg>
+  </section>
+
+  <div id="pads">
+    <div id="stick"><i></i></div>
+    <button class="pad" id="rest" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button class="pad" id="dash" type="button" aria-label="Dash"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
+    <button class="pad" id="jump" type="button" aria-label="Jump, hold to glide"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
+    <button class="pad" id="fire" type="button" aria-label="Hold to draw the bow, drag to aim, let go to shoot"><svg viewBox="0 0 24 24"><path d="M6 5C14 5 19 10 19 18M6 5L8.5 15.5L19 18M4 20L21 3M21 3h-5M21 3v5"/></svg></button>
+  </div>
+
+  <section id="title">
+    <p class="dev" lang="hi">ऋतु</p>
+    <h1>RITU</h1>
+    <p class="sub">Archer of Seasons</p>
+    <p class="line">Your bow fires seasons. Bring a dying valley back to life before night falls.</p>
+    <div class="row levels">
+      <button id="play" type="button"><small>Level 1</small>The valley<em>Free the seasons from the storm giant</em></button>
+      <button id="fly" type="button"><small>Level 2</small>The sky<em>Ride a winged horse against the dragon</em></button>
+    </div>
+    <div class="row"><button id="how" class="ghost" type="button">How to play</button><button id="tale" class="ghost" type="button">Story</button></div>
+    <p class="need"><span class="desk">Mouse and keyboard</span><span class="thumbs">Best held sideways</span> · Best with sound</p>
+  </section>
+
+  <section id="story" aria-live="polite"><div class="shade"></div><p class="say"></p><button id="skip" class="ghost" type="button">Skip</button></section>
+
+  <section id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-h">
+    <div class="card">
+      <ol class="steps" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+      <article>
+        <h2 id="guide-h">Wake the valley</h2>
+        <p class="lead">The valley is dying and night is close. Your bow fires the four seasons. Use them to bring the land back to life.</p>
+        <ol class="goal">
+          <li><div><b>Send water to the heart tree</b>Shoot monsoon at the high pool, under the pillar of light. Rain fills it and a stream runs down to the tree.</div></li>
+          <li><div><b>Keep the stream running</b>If the water escapes through a gap, freeze the gap shut with winter.</div></li>
+          <li><div><b>Free the seasons from the storm giant</b>It rises when the tree has drunk. Shoot each shining petal with the arrow of the same season, then break its mask.</div></li>
+        </ol>
+        <p class="note">You carry five lamps. Every hit puts one out. Breaking a beast lights one again.</p>
+      </article>
+      <article>
+        <h2>Four arrows, four seasons</h2>
+        <div class="arrows"></div>
+        <p class="note">To break a beast: spring, then summer. Or monsoon, then winter, then any arrow.</p>
+      </article>
+      <article>
+        <h2>Move and shoot</h2>
+        <dl class="keys desk">
+          <div><dt>Move</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+          <div><dt>Look and aim</dt><dd>Mouse</dd></div>
+          <div><dt>Shoot</dt><dd>Hold left button, let go</dd></div>
+          <div><dt>Change arrow</dt><dd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> or wheel</dd></div>
+          <div><dt>Jump, hold to glide</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt>Dash</dt><dd><kbd>Shift</kbd></dd></div>
+          <div><dt>Pause</dt><dd><kbd>Esc</kbd></dd></div>
+          <div><dt>Full screen</dt><dd><kbd>F</kbd></dd></div>
+        </dl>
+        <dl class="keys thumbs">
+          <div><dt>Move</dt><dd>Left thumb</dd></div>
+          <div><dt>Look</dt><dd>Right thumb</dd></div>
+          <div><dt>Shoot</dt><dd>Hold the bow button, drag to aim, let go</dd></div>
+          <div><dt>Change arrow</dt><dd>Tap a petal</dd></div>
+          <div><dt>Jump, hold to glide</dt><dd>Up arrow button</dd></div>
+          <div><dt>Dash</dt><dd>Double arrow button</dd></div>
+        </dl>
+        <p class="note">The ring on the ground shows where your arrow will land and how far its season will spread.</p>
+      </article>
+      <article>
+        <h2>Level 2: the sky</h2>
+        <p class="lead">Grahan the dragon has swallowed the sun. Fly up on Pavan, the winged horse, and shoot the light free.</p>
+        <ol class="goal">
+          <li><div><b>Steer with your eyes</b>Pavan flies where you look. <span class="desk">Hold <kbd>W</kbd> to go fast, <kbd>Space</kbd> to climb, <kbd>Shift</kbd> to dash out of danger.</span><span class="thumbs">Push the left thumb up to go fast. The up arrow climbs, the double arrow dashes out of danger.</span></div></li>
+          <li><div><b>Free the four hearts</b>Each heart on the dragon's back belongs to one season. Shoot it three times with the arrow of the same season.</div></li>
+          <li><div><b>Shoot the sun in its mouth</b>With its hearts gone the dragon opens its jaws, and the stolen sun shines inside.</div></li>
+        </ol>
+        <p class="note">Shoot the dark suns it spits, or outfly them. Golden rings throw you forward and light a lamp.</p>
+      </article>
+      <div class="row"><button id="back" class="ghost" type="button">Skip</button><button id="next" type="button">Next</button></div>
+    </div>
+  </section>
+
+  <section id="pause">
+    <div class="card small">
+      <h2>Resting</h2>
+      <button id="resume" type="button">Continue</button>
+      <div class="row"><button id="help" class="ghost" type="button">How to play</button><button id="restart" class="ghost" type="button">Restart level</button><button id="leave" class="ghost" type="button">Main menu</button><button id="mute" class="ghost" type="button" aria-pressed="false">Sound on</button></div>
+      <label>Look speed<input id="speed" type="range" min="0.4" max="2.2" step="0.1" value="1" /></label>
+    </div>
+  </section>
+  <section id="end" aria-live="polite"><h2></h2><p class="line"></p><ul></ul><div class="row"><button id="again" type="button">Play again</button><button id="over" class="ghost" type="button" hidden>Start over</button></div></section>
+  <section id="none"><h2>RITU needs WebGL 2</h2><p>Update this browser, or open the game in a recent Chrome, Edge, Firefox or Safari.</p></section>
+
+  <div id="load" role="status">
+    <p class="dev" lang="hi">ऋतु</p>
+    <p class="name">RITU</p>
+    <div class="bar"><i></i></div>
+    <p class="stage">Waking the valley</p>
+    <p class="tips"><span>Monsoon fills the stream. Winter seals the gap.</span><span>Land on a blossom and it throws you into the sky.</span><span>Hold jump to glide on your cloak. Above the clouds, a winged horse is waiting.</span></p>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
