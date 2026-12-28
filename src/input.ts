@@ -6,6 +6,7 @@ export interface Actions {
   pause(): void;
   restart(): void;
   mute(): void;
+  gyro(state: string): void;
 }
 
 const REACH = 54;
@@ -14,6 +15,18 @@ export function stick(dx: number, dy: number): [number, number] {
   const d = Math.hypot(dx, dy), m = Math.min(1, Math.max(0, (d / REACH - 0.14) / 0.76));
   return d ? [(dx / d) * m, (-dy / d) * m] : [0, 0];
 }
+
+const RAD = Math.PI / 180;
+
+export function tilt(x: number, y: number, z: number, beta: number, gamma: number, turned: number): [number, number] {
+  const { sin, cos, abs } = Math, s = sin(turned * RAD), c = cos(turned * RAD), b = beta * RAD, g = gamma * RAD;
+  const nod = x * c - y * s, swing = x * s + y * c;
+  const level = swing * (sin(b) * c - cos(b) * sin(g) * s) + z * cos(b) * cos(g);
+  const yaw = abs(swing) > abs(level) ? swing : level, calm = Math.min(1, Math.hypot(nod, yaw) / 1.5) * RAD;
+  return [-yaw * calm, -nod * calm];
+}
+
+const motion = globalThis.DeviceMotionEvent as (typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> }) | undefined;
 
 const el = (id: string) => document.getElementById(id)!;
 
@@ -24,11 +37,15 @@ export class Controls {
   jump = false;
   dash = false;
   speed = 1;
+  gyro = false;
+  mustAsk = false;
   private keys = new Set<string>();
   private glide = false;
   private thumb = { id: -1, x: 0, y: 0, to: [0, 0] as [number, number] };
   private eye = { id: -1, x: 0, y: 0 };
   private owed = [0, 0];
+  private lean: [number, number] = [90, 0];
+  private felt = 0;
   private rest = () => {};
 
   private canvas: HTMLElement;
@@ -76,6 +93,53 @@ export class Controls {
     const ask = (o?: object) => Promise.resolve((this.canvas.requestPointerLock as (o?: object) => unknown).call(this.canvas, o));
     ask({ unadjustedMovement: true }).catch(() => ask()).catch(() => {});
   }
+
+  findGyro(found: () => void) {
+    if (!motion || !this.touch) return;
+    let heard = 0;
+    const feel = (e: DeviceMotionEvent) => {
+      heard++;
+      const real = e.rotationRate?.alpha != null;
+      if (real) found();
+      if (real || heard > 30) removeEventListener('devicemotion', feel);
+    };
+    addEventListener('devicemotion', feel);
+    setTimeout(() => {
+      if (heard || !motion.requestPermission) return;
+      this.mustAsk = true;
+      found();
+    }, 1500);
+  }
+
+  async setGyro(on: boolean) {
+    const may = !on || !this.mustAsk || (await motion!.requestPermission!().catch(() => '')) === 'granted';
+    this.gyro = on && may;
+    this.felt = 0;
+    const hear = this.gyro ? addEventListener : removeEventListener;
+    hear('devicemotion', this.onMotion);
+    hear('deviceorientation', this.onLean);
+    this.act.gyro(may ? (on ? 'on' : 'off') : 'not allowed');
+    if (!this.gyro || !this.mustAsk) return;
+    setTimeout(async () => {
+      if (!this.gyro || this.felt) return;
+      await this.setGyro(false);
+      this.act.gyro('not found');
+    }, 3000);
+  }
+
+  private onLean = (e: DeviceOrientationEvent) => {
+    if (e.beta !== null && e.gamma !== null) this.lean = [e.beta, e.gamma];
+  };
+
+  private onMotion = (e: DeviceMotionEvent) => {
+    const r = e.rotationRate, dt = Math.min(0.1, (e.timeStamp - this.felt) / 1000);
+    if (r?.alpha == null || r.beta == null || r.gamma == null) return;
+    this.felt = e.timeStamp;
+    if (!this.act.playing()) return;
+    const [right, down] = tilt(r.alpha, r.beta, r.gamma, ...this.lean, window.orientation ?? screen.orientation?.angle ?? 0), k = dt * 2 * this.speed;
+    this.owed[0] += right * k;
+    this.owed[1] += down * k;
+  };
 
   private setTouch(on: boolean) {
     this.touch = on;

@@ -158,6 +158,10 @@ h2 { font-size: clamp(2.5rem, 6.2vw, 4.8rem); text-wrap: balance; }
 
 .thumbs, #pads, .touch .desk { display: none !important; }
 .touch span.thumbs { display: inline !important; }
+body:not(.touch.tilts) .tilt { display: none !important; }
+button.tilt[aria-pressed=true] { color: var(--ink); background: var(--gold); box-shadow: none; }
+.keys button.tilt { position: relative; font-size: .95rem; padding: .3em .95em .36em; }
+.keys button.tilt::after { content: ''; position: absolute; inset: -.6rem; }
 .touch dl.thumbs { display: grid !important; }
 .touch[data-state=play] #pads { display: block !important; }
 .pad, .pad:hover { position: fixed; padding: 0; display: grid; place-items: center; border-radius: 50%; color: var(--ivory); touch-action: none; transform: none; filter: none;

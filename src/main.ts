@@ -311,6 +311,7 @@ class Game {
       $('#mute').textContent = this.sound.muted ? 'Sound off' : 'Sound on';
       $('#mute').setAttribute('aria-pressed', String(this.sound.muted));
     };
+    const tilts = document.querySelectorAll<HTMLElement>('button.tilt');
     const c = new Controls(canvas, {
       playing: () => this.state === 'play',
       look: (yaw, pitch) => this.turn(yaw, pitch),
@@ -319,6 +320,10 @@ class Game {
       pause: () => { if (this.state === 'play') { this.go('pause'); if (document.pointerLockElement) document.exitPointerLock(); } },
       restart: () => { if (this.state !== 'title' && this.state !== 'story' && this.state !== 'rouse') again(); },
       mute,
+      gyro: (state) => {
+        tilts.forEach((b) => { b.textContent = `Gyro aim: ${state}`; b.setAttribute('aria-pressed', String(state === 'on')); });
+        try { localStorage.setItem('ritu-gyro', state === 'on' ? '1' : ''); } catch {}
+      },
     });
     $('#play').onclick = () => enter(1);
     $('#fly').onclick = () => enter(2);
@@ -347,6 +352,13 @@ class Game {
     try { c.speed = +(localStorage.getItem('ritu-look') ?? 1) || 1; } catch {}
     speed.value = String(c.speed);
     speed.oninput = () => { c.speed = +speed.value; try { localStorage.setItem('ritu-look', speed.value); } catch {} };
+
+    tilts.forEach((b) => { b.onclick = () => void c.setGyro(!c.gyro); });
+    c.findGyro(() => {
+      document.body.classList.add('tilts');
+      try { if (!localStorage.getItem('ritu-gyro')) return; } catch { return; }
+      if (c.mustAsk) addEventListener('click', () => void c.setGyro(true), { once: true }); else void c.setGyro(true);
+    });
     return c;
   }
 

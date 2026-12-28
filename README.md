@@ -24,7 +24,7 @@ Spring grows flowers and vines, summer burns, monsoon fills the rivers and winte
 | | Computer | Phone or tablet |
 | --- | --- | --- |
 | Move | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Left thumb |
-| Look and aim | Mouse | Right thumb |
+| Look and aim | Mouse | Right thumb, or tilt the phone with "Gyro aim" switched on |
 | Shoot | Hold the left button, let go | Hold the bow button, drag to aim, let go |
 | Change arrow | <kbd>1</kbd> to <kbd>4</kbd>, or the wheel | Tap a petal |
 | Jump and glide, or climb in the sky | <kbd>Space</kbd> | Up arrow button |
