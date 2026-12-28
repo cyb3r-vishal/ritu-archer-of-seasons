@@ -452,7 +452,7 @@ export class World {
           }
           if (uAloft > .5) {
             vec3 X = normalize(cross(uSunDir, vec3(0., 1., 0.))), Y = cross(X, uSunDir); vec2 e = dot(d, uSunDir) < 0. ? vec2(99.) : vec2(dot(d, X), dot(d, Y)) / .088, gone = vec2(.8, .6) * (1. - uEclipse) * 2.7;
-            float r = length(e), w = fwidth(r) + .004, disc = smoothstep(1. + w, 1. - w, r), dark = smoothstep(1.05 + w, 1.05 - w, length(e - gone)) * smoothstep(0., .25, uEclipse), crown_ = r < 1. ? 0. : exp(-(r - 1.) * .55) * .16;
+            float r = length(e), w = uPixel * 14. + .004, disc = smoothstep(1. + w, 1. - w, r), dark = smoothstep(1.05 + w, 1.05 - w, length(e - gone)) * smoothstep(0., .25, uEclipse), crown_ = r < 1. ? 0. : exp(-(r - 1.) * .55) * .16;
             if (r >= 1. && r < 6. && uEclipse > .01) {
               vec2 way = e / r; float lod = max(0., log2(uPixel * 1240. / r));
               float ray = textureLod(uNoise, (way * 3.4 + 7. + r * .16 - uTime * .01) / 16., lod).r * .6 + textureLod(uNoise, (way * 9. + r * .1 + uTime * .013) / 16., lod + 1.4).r * .4;

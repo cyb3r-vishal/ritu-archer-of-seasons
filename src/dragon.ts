@@ -389,7 +389,7 @@ export class Dragon {
       c.visible = !this.loose(i) && this.state !== 'free' && !this.called;
       const b = this.bones[round(HEARTS[i].s * (S - 1))];
       this.heart(i, c.position).addScaledVector(b.u, 2.6);
-      c.scale.setScalar(damp(c.scale.x, (this.aimed === i ? 8 : 5.4) + 0.5 * sin(clock * 5 + i), 12, dt));
+      c.scale.setScalar(damp(c.scale.x, ((this.aimed === i ? 8 : 5.4) + 0.5 * sin(clock * 5 + i)) * min(1, c.position.distanceTo(me) / 16), 12, dt));
     });
     const glow = this.state === 'bare' ? look.uJaw.value : this.state === 'warn' || this.state === 'spit' ? look.uJaw.value * 0.4 : this.state === 'free' ? max(0, 1 - t / 1.2) : 0;
     this.mouth(this.sun.position);
